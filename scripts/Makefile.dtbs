@@ -88,6 +88,9 @@ $(call multi_depend, $(multi-dtb-y), .dtb, -dtbs)
 # DTC
 # ---------------------------------------------------------------------------
 
+# Silence all DTC warnings by default
+DTC_FLAGS += -q
+
 DTC ?= $(objtree)/scripts/dtc/dtc
 DTC_FLAGS += -Wno-unique_unit_address
 
