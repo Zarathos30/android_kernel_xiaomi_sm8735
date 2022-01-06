@@ -761,4 +761,6 @@ source "drivers/misc/mchp_pci1xxxx/Kconfig"
 
 source "drivers/misc/keba/Kconfig"
 
+source "drivers/misc/hwid/Kconfig"
+
 endmenu
