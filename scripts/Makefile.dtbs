@@ -113,8 +113,13 @@ endif
 
 DTC_FLAGS += $(DTC_FLAGS_$(target-stem))
 
+ifeq ($(CONFIG_ARCH_QCOM),y)
+# Forcibly set -@ for all DTB[O]s in case of QCOM targets
+DTC_FLAGS += -@
+else
 # Set -@ if the target is a base DTB that overlay is applied onto
 DTC_FLAGS += $(if $(filter $(patsubst $(obj)/%,%,$@), $(base-dtb-y)), -@)
+endif
 
 # ANDROID: Allow DTC_INCLUDE to be set by the BUILD_CONFIG. This allows one to
 # compile an out-of-tree device tree.
@@ -133,6 +138,9 @@ quiet_cmd_dtc = DTC $(quiet_dtb_check_tag) $@
 	$(cmd_dtb_check)
 
 $(obj)/%.dtb: $(obj)/%.dts $(DTC) $(DT_TMP_SCHEMA) FORCE
+	$(call if_changed_dep,dtc)
+
+$(obj)/%.dtbo: $(src)/%.dts $(DTC) FORCE
 	$(call if_changed_dep,dtc)
 
 $(obj)/%.dtbo: $(src)/%.dtso $(DTC) FORCE
