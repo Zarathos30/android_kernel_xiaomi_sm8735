@@ -251,4 +251,6 @@ source "drivers/eom/pcie/Kconfig"
 
 source "drivers/xiaomi/Kconfig"
 
+source "drivers/kprofiles/Kconfig"
+
 endmenu
