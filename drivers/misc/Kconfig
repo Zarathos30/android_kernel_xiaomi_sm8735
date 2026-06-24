@@ -763,4 +763,6 @@ source "drivers/misc/keba/Kconfig"
 
 source "drivers/misc/hwid/Kconfig"
 
+source "drivers/misc/miev/Kconfig"
+
 endmenu
