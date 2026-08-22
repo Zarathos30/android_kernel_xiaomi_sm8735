@@ -38,7 +38,6 @@ struct qcom_dload {
 	struct kobject kobj;
 
 	bool in_panic;
-	bool in_reboot_edl;
 	void __iomem *dload_dest_addr;
 
 	struct regulator *mmcx_supply;
@@ -54,7 +53,7 @@ struct qcom_dload {
 static int enable_dump =
 	IS_ENABLED(CONFIG_POWER_RESET_QCOM_DOWNLOAD_MODE_DEFAULT);
 static enum qcom_download_mode current_download_mode = QCOM_DOWNLOAD_NODUMP;
-static enum qcom_download_mode dump_mode = QCOM_DOWNLOAD_FULLDUMP;
+static enum qcom_download_mode dump_mode = QCOM_DOWNLOAD_BOTHDUMP;
 
 static int set_download_mode(enum qcom_download_mode mode)
 {
@@ -324,7 +323,7 @@ static void disable_regulators(struct qcom_dload *poweroff)
 	}
 }
 
-static int enable_regulators(struct qcom_dload *poweroff)
+static int __maybe_unused enable_regulators(struct qcom_dload *poweroff)
 {
 	int i, rc = 0;
 
@@ -361,20 +360,14 @@ static int qcom_dload_reboot(struct notifier_block *this, unsigned long event,
 	char *cmd = ptr;
 	struct qcom_dload *poweroff = container_of(this, struct qcom_dload,
 						     reboot_nb);
-	int ret;
+
 	/* Clean shutdown, disable dump mode to allow normal restart */
 	if (!poweroff->in_panic)
 		set_download_mode(QCOM_DOWNLOAD_NODUMP);
 
-	if (cmd && !strcmp(cmd, "edl")) {
-		poweroff->in_reboot_edl = true;
-		set_download_mode(QCOM_DOWNLOAD_EDL);
-		if (poweroff->in_reboot_edl) {
-			ret = enable_regulators(poweroff);
-			if (ret)
-				dev_err(poweroff->dev,
-					"Regulator enable failed(rc:%d)\n", ret);
-		}
+	if (cmd) {
+		if (!strcmp(cmd, "qcom_dload"))
+			msm_enable_dump_mode(true);
 	}
 
 	if (current_download_mode != QCOM_DOWNLOAD_NODUMP)
