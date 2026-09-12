@@ -1234,6 +1234,9 @@ static int __init coredump_filter_setup(char *s)
 __setup("coredump_filter=", coredump_filter_setup);
 
 #include <linux/init_task.h>
+#ifdef CONFIG_KPROFILES
+extern int kp_active_mode(void);
+#endif
 
 static void mm_init_aio(struct mm_struct *mm)
 {
