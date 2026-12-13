@@ -801,6 +801,7 @@ static int init_events_group(void)
 	return 0;
 }
 
+#if IS_ENABLED(CONFIG_SCHED_WALT)
 static void nr_notify_userspace(struct work_struct *work)
 {
 	sysfs_notify(notify_kobj, NULL, "aggr_top_load");
@@ -842,6 +843,14 @@ static int msm_perf_core_ctl_notify(struct notifier_block *nb,
 	}
 	return NOTIFY_OK;
 }
+#else
+static int msm_perf_core_ctl_notify(struct notifier_block *nb,
+					unsigned long unused,
+					void *data)
+{
+	return NOTIFY_OK;
+}
+#endif
 
 static struct notifier_block msm_perf_nb = {
 	.notifier_call = msm_perf_core_ctl_notify
