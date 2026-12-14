@@ -5624,7 +5624,10 @@ static int mca_quick_charge_probe(struct platform_device *pdev)
 		return -ENOMEM;
 
 	platform_class_cp_get_chip_vendor(CP_ROLE_MASTER, &info->cp_chip_vendor);
-	if (!info->cp_chip_vendor) {
+	if (info->cp_chip_vendor) {
+		platform_class_buckchg_ops_set_cp_vendor_id(MAIN_BUCK_CHARGER,
+							    info->cp_chip_vendor);
+	} else {
 		if (platform_class_cp_get_probe_ok(CP_ROLE_MASTER) |
 		    platform_class_cp_get_probe_ok(CP_ROLE_SLAVE)) {
 			mca_log_err("cp is not ready, wait for it\n");
