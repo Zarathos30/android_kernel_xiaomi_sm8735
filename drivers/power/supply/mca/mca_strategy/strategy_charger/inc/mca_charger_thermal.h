@@ -120,8 +120,6 @@ struct mca_sic_data sic_init_list[POWER_MAX_LIST] = {
 #define BATT_CELL_SELECT_MAX 3
 
 struct mca_thermal_info {
-	struct delayed_work poll_work;
-	struct power_supply *batt_psy;
 	struct device *dev;
 	struct thermal_cooling_device *tcd;
 	struct delayed_work init_voter_work;
@@ -149,6 +147,10 @@ struct mca_thermal_info {
 	int online;
 	int wls_online;
 	int real_type;
+
+	struct delayed_work temp_work;
+	int tcd_level;
+	int temp_level;
 };
 
 #endif /* __MCA_CHARGER_THERMAL_H__ */
