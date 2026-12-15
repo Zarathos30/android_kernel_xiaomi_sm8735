@@ -977,89 +977,6 @@ static int mca_charger_thermal_get_cur_level(struct thermal_cooling_device *tcd,
 	return 0;
 }
 
-#define MCA_TEMP_POLL_MS	5000
-#define MCA_TEMP_HYST_MC	2000
-
-/* Battery-side temperature thresholds (mC) for wired levels 1..N. */
-static const int mca_temp_trip_mc[] = { 35000, 37000, 39000, 41000, 43000, 45000 };
-
-static const char * const mca_temp_zones[] = {
-	"charger_therm", "xo_therm", "battery",
-};
-
-static int mca_charger_thermal_read_temp(int *temp_mc)
-{
-	struct thermal_zone_device *tz;
-	int i, t, ret = -ENODEV;
-
-	for (i = 0; i < ARRAY_SIZE(mca_temp_zones); i++) {
-		tz = thermal_zone_get_zone_by_name(mca_temp_zones[i]);
-		if (IS_ERR_OR_NULL(tz) || thermal_zone_get_temp(tz, &t))
-			continue;
-		if (ret || t > *temp_mc)
-			*temp_mc = t;
-		ret = 0;
-	}
-
-	return ret;
-}
-
-static int mca_charger_thermal_temp_level(int temp_mc, int cur)
-{
-	int level = 0;
-
-	while (level < ARRAY_SIZE(mca_temp_trip_mc) &&
-	       temp_mc >= mca_temp_trip_mc[level])
-		level++;
-
-	/* Only step down once below the trip point minus the hysteresis. */
-	if (cur > level &&
-	    temp_mc >= mca_temp_trip_mc[cur - 1] - MCA_TEMP_HYST_MC)
-		return cur;
-
-	return level;
-}
-
-static void mca_charger_thermal_apply_wired(struct mca_thermal_info *info)
-{
-	struct mca_thermal_ctrl_info *ctrl = &info->wired_ctrl_info;
-
-	ctrl->limit_level = min(max(info->tcd_level, info->temp_level),
-				ctrl->max_level);
-
-	if (!info->online)
-		return;
-
-	if (info->support_base_flip)
-		mca_charger_thermal_flip_handle_limit(
-			ctrl, info->wired_flip_thermal_data, info->flip_voter);
-	else
-		mca_charger_thermal_handle_limit(ctrl, info->wired_thermal_data,
-						 info->wired_voter);
-}
-
-static void mca_charger_thermal_temp_work(struct work_struct *work)
-{
-	struct mca_thermal_info *info = container_of(
-		to_delayed_work(work), struct mca_thermal_info, temp_work);
-	int temp_mc, level;
-
-	if (mca_charger_thermal_read_temp(&temp_mc))
-		goto out;
-
-	level = mca_charger_thermal_temp_level(temp_mc, info->temp_level);
-	if (level != info->temp_level) {
-		mca_log_info("temp %d mC, level %d -> %d\n", temp_mc,
-			     info->temp_level, level);
-		info->temp_level = level;
-		mca_charger_thermal_apply_wired(info);
-	}
-
-out:
-	schedule_delayed_work(&info->temp_work,
-			      msecs_to_jiffies(MCA_TEMP_POLL_MS));
-}
-
 static int mca_charger_thermal_set_cur_level(struct thermal_cooling_device *tcd,
 					     unsigned long state)
 {
@@ -1068,8 +985,17 @@ static int mca_charger_thermal_set_cur_level(struct thermal_cooling_device *tcd,
 	if (!info)
 		return -1;
 
-	info->tcd_level = (int)state;
-	mca_charger_thermal_apply_wired(info);
+	info->wired_ctrl_info.limit_level = (int)state;
+
+	if (info->support_base_flip)
+		mca_charger_thermal_flip_handle_limit(
+			&info->wired_ctrl_info,
+			info->wired_flip_thermal_data, info->flip_voter);
+	else
+		mca_charger_thermal_handle_limit(&info->wired_ctrl_info,
+						 info->wired_thermal_data,
+						 info->wired_voter);
+
 	mca_log_info("set wired level %lu\n", state);
 
 	return 0;
@@ -1332,9 +1258,6 @@ static int mca_charger_thermal_probe(struct platform_device *pdev)
 	g_wlscharger_thermal_info = info;
 	mca_log_charge_log_register(MCA_CHARGE_LOG_ID_THERMAL,
 				    &g_mca_thermal_log_ops, info);
-	INIT_DELAYED_WORK(&info->temp_work, mca_charger_thermal_temp_work);
-	schedule_delayed_work(&info->temp_work,
-			      msecs_to_jiffies(MCA_TEMP_POLL_MS));
 	mca_log_err("probe end\n");
 
 	return 0;
@@ -1342,9 +1265,6 @@ static int mca_charger_thermal_probe(struct platform_device *pdev)
 
 static int mca_charger_thermal_remove(struct platform_device *pdev)
 {
-	struct mca_thermal_info *info = platform_get_drvdata(pdev);
-
-	cancel_delayed_work_sync(&info->temp_work);
 	mca_charger_thermal_remove_group(&pdev->dev);
 	return 0;
 }

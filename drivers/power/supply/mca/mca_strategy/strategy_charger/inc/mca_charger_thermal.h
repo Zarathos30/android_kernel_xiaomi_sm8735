@@ -147,10 +147,6 @@ struct mca_thermal_info {
 	int online;
 	int wls_online;
 	int real_type;
-
-	struct delayed_work temp_work;
-	int tcd_level;
-	int temp_level;
 };
 
 #endif /* __MCA_CHARGER_THERMAL_H__ */
