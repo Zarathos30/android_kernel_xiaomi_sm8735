@@ -4750,6 +4750,9 @@ mca_quick_charge_set_single_mode_chg_enable(int mode, int value,
 	info->sysfs_data.mode_enable[mode] = value;
 	if (value) {
 		info->cur_support_mode |= BIT(mode);
+		/* Restart a running session so it can move up to the mode just allowed */
+		if (info->proc_data.charge_flag == MCA_QUICK_CHG_STS_CHARGING)
+			mca_quick_charge_force_stop_charging(info);
 	} else {
 		info->cur_support_mode &= ~(BIT(mode));
 		if (info->proc_data.work_mode != BIT(mode))
@@ -4783,8 +4786,12 @@ static void mca_quick_charge_set_chg_enable(const char *buf,
 			if (info->proc_data.charge_flag ==
 			    MCA_QUICK_CHG_STS_CHARGING)
 				mca_quick_charge_force_stop_charging(info);
-		} else {
+		} else if (info->cur_support_mode != info->support_mode) {
 			info->cur_support_mode = info->support_mode;
+			/* Restart a running session so it can move up to the modes just allowed */
+			if (info->proc_data.charge_flag ==
+			    MCA_QUICK_CHG_STS_CHARGING)
+				mca_quick_charge_force_stop_charging(info);
 		}
 
 		return;
