@@ -6,10 +6,6 @@
  * at the kernel level. Each profile represents a specific configuration of kernel features and settings
  * optimized for different use cases such as battery life, balanced performance, or maximum performance.
  *
- * The module supports various subsystems, including MSM DRM, MI DRM, and framebuffer (FB). It integrates
- * with these subsystems to receive notifications about screen state changes and adjust the active profile
- * accordingly.
- *
  * The module offers functions for setting the profile mode, overriding the mode temporarily, and retrieving
  * the active profile mode. Profiles can be dynamically switched based on system events, user requests, or
  * time-based rules.
@@ -26,7 +22,6 @@
 
 #include <linux/delay.h>
 #include <linux/module.h>
-#include <linux/moduleparam.h>
 #include <linux/notifier.h>
 #include <linux/kobject.h>
 #include <linux/sysfs.h>
@@ -40,10 +35,6 @@ EXPORT_SYMBOL_GPL(KP_MODE_CHANGE);
 
 static unsigned int kp_override_mode;
 static bool kp_override;
-
-static bool auto_kp __read_mostly = 0;
-module_param(auto_kp, bool, 0664);
-MODULE_PARM_DESC(auto_kp, "Enable/disable automatic kernel profile management");
 
 static unsigned int kp_mode = CONFIG_KP_DEFAULT_MODE;
 
