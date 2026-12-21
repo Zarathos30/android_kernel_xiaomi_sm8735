@@ -7,6 +7,21 @@
 #define FP_INPUT_NAME "uinput-xiaomi"
 #define FP_ID_DEV_NAME "mifp_id"
 
+#if IS_REACHABLE(CONFIG_KPROFILES)
+extern int kp_active_mode(void);
+extern void kp_set_mode_rollback(unsigned int level, unsigned int duration_ms);
+
+#define FP_KP_WAKE_GRACE_MS 500
+
+/* Battery kprofile zeroes uclamp.min, lift it while the HAL matches the finger */
+static void fp_kp_wake_fn(struct work_struct *work)
+{
+	if (kp_active_mode() == 1)
+		kp_set_mode_rollback(2, FP_KP_WAKE_GRACE_MS);
+}
+static DECLARE_WORK(fp_kp_wake_work, fp_kp_wake_fn);
+#endif
+
 #ifdef CONFIG_FP_MTK_PLATFORM
 #include "teei_fp.h"
 #include "tee_client_api.h"
@@ -627,11 +642,15 @@ static const struct attribute_group attribute_group = {
 static irqreturn_t fp_irq(int irq, void *handle)
 {
 	struct fp_device *fp_dev = (struct fp_device *)handle;
+
+	__pm_wakeup_event(fp_wakesrc, WAKELOCK_HOLD_TIME);
+#if IS_REACHABLE(CONFIG_KPROFILES)
+	queue_work(system_highpri_wq, &fp_kp_wake_work);
+#endif
 #ifdef CONFIG_SIDE_FINGERPRINT
 	sysfs_notify(&fp_dev->driver_device->dev.kobj, NULL,
 		     dev_attr_irq.attr.name);
 #endif
-	__pm_wakeup_event(fp_wakesrc, WAKELOCK_HOLD_TIME);
 	fp_netlink_send(fp_dev, FP_NETLINK_IRQ);
 	if ((fp_dev->wait_finger_down == true) && (fp_dev->fb_black == 1)) {
 		fp_dev->wait_finger_down = false;
@@ -1837,6 +1856,9 @@ static void __exit fp_exit(void)
 	spi_unregister_driver(&fp_spi_driver);
 #else
 	platform_driver_unregister(&fp_platform_driver);
+#endif
+#if IS_REACHABLE(CONFIG_KPROFILES)
+	cancel_work_sync(&fp_kp_wake_work);
 #endif
 	FUNC_EXIT();
 }
