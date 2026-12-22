@@ -1201,7 +1201,7 @@ strategy_buckchg_cp_revert_handler(int auth_pos,
 	int otg_enable;
 	int pos;
 
-	otg_boost_disable = (auth_pos >> 24) & 0xff;
+	otg_boost_disable = (auth_pos >> 24) & 0xf;
 	info->cp_revert_auth = (auth_pos >> 16) & 0xff;
 	info->reverse_auth = (auth_pos & 0xff00) != 0;
 	pos = auth_pos & 0xff;
