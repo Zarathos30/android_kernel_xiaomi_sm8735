@@ -1245,7 +1245,7 @@ strategy_buckchg_cp_revert_handler(int auth_pos,
 		schedule_delayed_work(
 			&info->source_status_monitor_work,
 			msecs_to_jiffies(SOURCE_STATUS_MONITOR_INTERVAL));
-	else if ((last_otg_present != otg_present) && !otg_present)
+	else if (!otg_present)
 		cancel_delayed_work_sync(&info->source_status_monitor_work);
 
 	last_otg_present = otg_present;
@@ -1498,6 +1498,16 @@ static int strategy_buckchg_process_event(int event, int value, void *data)
 		if (info->support_reverse_quick_charge)
 			strategy_buckchg_cp_revert_handler(value, info);
 		break;
+	case MCA_EVENT_START_QUICK_REVCHG: {
+		bool otg_present = false;
+
+		protocol_class_pd_get_otg_plugin_status(TYPEC_PORT_0,
+							&otg_present);
+		if (info->support_reverse_quick_charge && otg_present)
+			mod_delayed_work(system_wq,
+					 &info->source_status_monitor_work, 0);
+		break;
+	}
 	case MCA_EVENT_DEBUG_CTRL_MEMORY_TEST:
 		mca_log_info("memory_test enable soc_limit: %d\n", value);
 		if (value) {

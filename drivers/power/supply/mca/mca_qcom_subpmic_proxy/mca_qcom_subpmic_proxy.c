@@ -101,6 +101,7 @@ enum mca_subpmic_notify {
 	SUBPMIC_NOTIFY_PPS_PTF = 7,
 	SUBPMIC_NOTIFY_SINK_PWR_SUSPEND = 8,
 	SUBPMIC_NOTIFY_CP_REVERT = 9,
+	SUBPMIC_NOTIFY_QUICK_REVCHG_CBL = 10,
 	SUBPMIC_NOTIFY_OTG_CP_CONFIG = 11,
 	SUBPMIC_NOTIFY_SBU_LPD = 12,
 };
@@ -1135,6 +1136,11 @@ static void qcom_subpmic_notify_cb(u32 notify_type, void *data, u32 len,
 		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
 				       MCA_EVENT_CP_REVERT_CHANGE,
 				       &sc->cp_vbus_revert);
+		break;
+	case SUBPMIC_NOTIFY_QUICK_REVCHG_CBL:
+		mca_log_info("recv quick revchg cable notify: %d\n", *val);
+		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
+				       MCA_EVENT_START_QUICK_REVCHG, val);
 		break;
 	case SUBPMIC_NOTIFY_OTG_CP_CONFIG:
 		mca_log_info("recv otg cp config notify: %d\n", *val);
