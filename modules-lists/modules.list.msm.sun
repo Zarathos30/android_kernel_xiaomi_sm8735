@@ -26,7 +26,6 @@ qcom_tsens.ko
 qcom_dma_heaps.ko
 qcom_iommu_util.ko
 qcom-reboot-reason.ko
-qcom_tzmem.ko
 qcom-scm.ko
 clk-dummy.ko
 cmd-db.ko
@@ -42,7 +41,6 @@ debug-regulator.ko
 proxy-consumer.ko
 rpmh-regulator.ko
 spmi-pmic-arb.ko
-regmap-spmi.ko
 qti-regmap-debugfs.ko
 qcom-spmi-pmic.ko
 nvmem_qcom-spmi-sdam.ko
@@ -100,3 +98,16 @@ qcom-cpufreq-thermal.ko
 gh_virt_wdt.ko
 bcl_pmic5.ko
 deferred-free-helper.ko
+phy-qcom-ufs-qmp-v4-niobe.ko
+qti_thermal_vendor_hooks.ko
+pinctrl-tuna.ko
+gcc-tuna.ko
+gpucc-tuna.ko
+dispcc-tuna.ko
+camcc-tuna.ko
+tcsrcc-tuna.ko
+qnoc-tuna.ko
+cambistmclkcc-tuna.ko
+qcom-cpufreq-hw.ko
+nvmem_qfprom.ko
+qfprom-sys.ko
