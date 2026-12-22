@@ -268,7 +268,7 @@ objtree		:= .
 
 VPATH		:=
 
-ifeq ($(KBUILD_EXTMOD),)
+ifeq ($(filter /%,$(KBUILD_EXTMOD)),)
 ifdef building_out_of_srctree
 VPATH		:= $(srctree)
 endif
