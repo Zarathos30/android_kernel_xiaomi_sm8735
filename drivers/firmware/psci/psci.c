@@ -335,9 +335,9 @@ static int psci_sys_reset(struct notifier_block *nb, unsigned long action,
 
 		invoke_psci_fn(PSCI_FN_NATIVE(1_1, SYSTEM_RESET2), reset_type,
 			       cookie, 0);
-	} else {
-		invoke_psci_fn(PSCI_0_2_FN_SYSTEM_RESET, 0, 0, 0);
 	}
+
+	invoke_psci_fn(PSCI_0_2_FN_SYSTEM_RESET, 0, 0, 0);
 
 	return NOTIFY_DONE;
 }
