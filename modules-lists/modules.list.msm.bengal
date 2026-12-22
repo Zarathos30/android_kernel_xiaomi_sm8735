@@ -51,7 +51,6 @@ qcom-spmi-pmic.ko
 nvmem_qcom-spmi-sdam.ko
 memory_dump_v2.ko
 minidump.ko
-mem-offline.ko
 slimbus.ko
 slim-qcom-ngd-ctrl.ko
 qmi_helpers.ko
