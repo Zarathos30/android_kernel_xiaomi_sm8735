@@ -1625,7 +1625,6 @@ config RTC_DRV_VT8500
 	  If you say Y here you will get access to the real time clock
 	  built into your VIA VT8500 SoC or its relatives.
 
-
 config RTC_DRV_SUN4V
 	bool "SUN4V Hypervisor RTC"
 	depends on SPARC64
@@ -2062,7 +2061,7 @@ config RTC_DRV_WILCO_EC
 
 config RTC_DRV_MSC313
 	tristate "MStar MSC313 RTC"
-        depends on ARCH_MSTARV7 || COMPILE_TEST
+	depends on ARCH_MSTARV7 || COMPILE_TEST
 	help
 	  If you say yes here you get support for the Mstar MSC313e On-Chip
 	  Real Time Clock.
@@ -2090,5 +2089,22 @@ config RTC_DRV_SSD202D
 
 	  This driver can also be built as a module, if so, the module
 	  will be called "rtc-ssd20xd".
+
+config RTC_QTI_GLINK
+	tristate "QTI Glink RTC"
+	depends on RTC_CLASS && QTI_PMIC_GLINK
+	help
+	  Say Y here to enable the Qualcomm Technologies, Inc. RTC driver
+	  for platforms where direct SPMI access to PMIC RTC hardware is
+	  restricted.
+
+	  On these platforms (such as Hamoa), the RTC hardware permissions
+	  are managed by a remote processor that handles the TAD (Time and
+	  Alarm Device) feature. This driver acts as a proxy, communicating
+	  over PMIC Glink to query time and program alarms, allowing the
+	  RTC to wake up or interrupt the APPS subsystem.
+
+	  To compile the driver as a module, choose M here: the module will be
+	  called rtc_qti_glink.
 
 endif # RTC_CLASS

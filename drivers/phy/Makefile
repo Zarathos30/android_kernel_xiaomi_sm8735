@@ -39,3 +39,5 @@ obj-y					+= allwinner/	\
 					   tegra/	\
 					   ti/		\
 					   xilinx/
+ccflags-y += -I$(src)
+obj-$(CONFIG_PHY_NXP_PTN3222) += phy-nxp-ptn3222.o

@@ -16,15 +16,23 @@ obj-$(CONFIG_GENERIC_PHY)	+= phy/
 obj-$(CONFIG_PINCTRL)		+= pinctrl/
 obj-$(CONFIG_GPIOLIB)		+= gpio/
 obj-y				+= pwm/
+obj-y += regulator/
+obj-y += remoteproc/
+obj-y += rpmsg/
+obj-y += rtc/
 
 # LEDs must come before PCI, it is needed by NPEM driver
 obj-y				+= leds/
+obj-y += mailbox/
+obj-y += mfd/
+obj-y += misc/
 
 obj-y				+= pci/
 
 obj-$(CONFIG_PARISC)		+= parisc/
 obj-$(CONFIG_RAPIDIO)		+= rapidio/
 obj-y				+= video/
+obj-y += virt/
 obj-y				+= idle/
 
 # IPMI must come before ACPI in order to provide IPMI opregion support
@@ -38,12 +46,22 @@ obj-$(CONFIG_PNP)		+= pnp/
 obj-y				+= amba/
 
 obj-y				+= clk/
+obj-y += cpufreq/
+obj-y += crypto/
+obj-y += devfreq/
+obj-y += dma/
+obj-y += edac/
+obj-y += eom/
+obj-y += eom/pcie/
+obj-y += extcon/
 # Many drivers will want to use DMA so this has to be made available
 # really early.
 obj-$(CONFIG_DMADEVICES)	+= dma/
 
 # SOC specific infrastructure drivers.
 obj-y				+= soc/
+obj-y += spi/
+obj-y += spmi/
 obj-$(CONFIG_PM_GENERIC_DOMAINS)	+= pmdomain/
 
 obj-y				+= virtio/
@@ -59,6 +77,8 @@ obj-$(CONFIG_RESET_CONTROLLER)	+= reset/
 # tty/ comes before char/ so that the VT console is the boot-time
 # default.
 obj-y				+= tty/
+obj-y += uio/msm_sharedmem/
+obj-y += usb/
 obj-y				+= char/
 
 # iommu/ comes before gpu as gpu are using iommu controllers
@@ -81,6 +101,7 @@ obj-$(CONFIG_NUBUS)		+= nubus/
 obj-y				+= cxl/
 obj-y				+= macintosh/
 obj-y				+= scsi/
+obj-y += slimbus/
 obj-y				+= nvme/
 obj-$(CONFIG_ATA)		+= ata/
 obj-$(CONFIG_TARGET_CORE)	+= target/
@@ -90,6 +111,9 @@ obj-$(CONFIG_SPMI)		+= spmi/
 obj-$(CONFIG_HSI)		+= hsi/
 obj-$(CONFIG_SLIMBUS)		+= slimbus/
 obj-y				+= net/
+obj-y += nvmem/
+obj-y += perf/
+obj-y += phy/
 obj-$(CONFIG_ATM)		+= atm/
 obj-$(CONFIG_FUSION)		+= message/
 obj-y				+= firewire/
@@ -135,6 +159,11 @@ obj-y				+= ufs/
 obj-$(CONFIG_MEMSTICK)		+= memstick/
 obj-$(CONFIG_INFINIBAND)	+= infiniband/
 obj-y				+= firmware/
+obj-y += gpio/
+obj-y += hwmon/
+obj-y += hwspinlock/
+obj-y += i2c/
+obj-y += interconnect/
 obj-$(CONFIG_CRYPTO)		+= crypto/
 obj-$(CONFIG_SUPERH)		+= sh/
 obj-y				+= clocksource/
@@ -195,3 +224,4 @@ obj-$(CONFIG_CDX_BUS)		+= cdx/
 obj-$(CONFIG_DPLL)		+= dpll/
 
 obj-$(CONFIG_S390)		+= s390/
+obj-y += block/

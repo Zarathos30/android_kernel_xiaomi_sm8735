@@ -75,12 +75,19 @@ config NET_DEVMEM
 menu "Networking options"
 
 source "net/apf/Kconfig"
+
 source "net/packet/Kconfig"
+
 source "net/unix/Kconfig"
+
 source "net/tls/Kconfig"
+
 source "net/xfrm/Kconfig"
+
 source "net/iucv/Kconfig"
+
 source "net/smc/Kconfig"
+
 source "net/xdp/Kconfig"
 
 config NET_HANDSHAKE
@@ -126,9 +133,13 @@ config INET
 	  Short answer: say Y.
 
 if INET
+
 source "net/ipv4/Kconfig"
+
 source "net/ipv6/Kconfig"
+
 source "net/netlabel/Kconfig"
+
 source "net/mptcp/Kconfig"
 
 endif # if INET
@@ -237,43 +248,79 @@ config BRIDGE_NETFILTER
 	  If unsure, say N.
 
 source "net/netfilter/Kconfig"
+
 source "net/ipv4/netfilter/Kconfig"
+
 source "net/ipv6/netfilter/Kconfig"
+
 source "net/bridge/netfilter/Kconfig"
 
 endif
 
 source "net/dccp/Kconfig"
+
 source "net/sctp/Kconfig"
+
 source "net/rds/Kconfig"
+
 source "net/tipc/Kconfig"
+
 source "net/atm/Kconfig"
+
 source "net/l2tp/Kconfig"
+
 source "net/802/Kconfig"
+
 source "net/bridge/Kconfig"
+
 source "net/dsa/Kconfig"
+
 source "net/8021q/Kconfig"
+
 source "net/llc/Kconfig"
+
 source "net/appletalk/Kconfig"
+
 source "net/x25/Kconfig"
+
 source "net/lapb/Kconfig"
+
 source "net/phonet/Kconfig"
+
 source "net/6lowpan/Kconfig"
+
 source "net/ieee802154/Kconfig"
+
 source "net/mac802154/Kconfig"
+
 source "net/sched/Kconfig"
+
 source "net/dcb/Kconfig"
+
 source "net/dns_resolver/Kconfig"
+
 source "net/batman-adv/Kconfig"
+
 source "net/openvswitch/Kconfig"
+
 source "net/vmw_vsock/Kconfig"
+
 source "net/netlink/Kconfig"
+
 source "net/mpls/Kconfig"
+
 source "net/nsh/Kconfig"
+
 source "net/hsr/Kconfig"
+
 source "net/switchdev/Kconfig"
+
 source "net/l3mdev/Kconfig"
+
 source "net/qrtr/Kconfig"
+
+source "net/qmsgq/Kconfig"
+
 source "net/ncsi/Kconfig"
 
 config PCPU_DEV_REFCNT
@@ -408,11 +455,17 @@ endmenu
 endmenu
 
 source "net/ax25/Kconfig"
+
 source "net/can/Kconfig"
+
 source "net/bluetooth/Kconfig"
+
 source "net/rxrpc/Kconfig"
+
 source "net/kcm/Kconfig"
+
 source "net/strparser/Kconfig"
+
 source "net/mctp/Kconfig"
 
 config FIB_RULES
@@ -426,16 +479,23 @@ menuconfig WIRELESS
 if WIRELESS
 
 source "net/wireless/Kconfig"
+
 source "net/mac80211/Kconfig"
 
 endif # WIRELESS
 
 source "net/rfkill/Kconfig"
+
 source "net/9p/Kconfig"
+
 source "net/caif/Kconfig"
+
 source "net/ceph/Kconfig"
+
 source "net/nfc/Kconfig"
+
 source "net/psample/Kconfig"
+
 source "net/ife/Kconfig"
 
 config LWTUNNEL
@@ -537,3 +597,41 @@ config NET_TEST
 	  If unsure, say N.
 
 endif   # if NET
+
+menuconfig NET_SCHED
+	bool "QoS and/or fair queueing"
+	select NET_SCH_FIFO
+	help
+	  When the kernel has several packets to send out over a network
+	  device, it has to decide which ones to send first, which ones to
+	  delay, and which ones to drop. This is the job of the queueing
+	  disciplines, several different algorithms for how to do this
+	  "fairly" have been proposed.
+
+	  If you say N here, you will get the standard packet scheduler, which
+	  is a FIFO (first come, first served). If you say Y here, you will be
+	  able to choose from among several alternative algorithms which can
+	  then be attached to different network devices. This is useful for
+	  example if some of your network devices are real time devices that
+	  need a certain minimum data flow rate, or if you need to limit the
+	  maximum data flow rate for traffic which matches specified criteria.
+	  This code is considered to be experimental.
+
+	  To administer these schedulers, you'll need the user-level utilities
+	  from the package iproute2+tc at
+	  <https://www.kernel.org/pub/linux/utils/net/iproute2/>.  That package
+	  also contains some documentation; for more, check out
+	  <http://www.linuxfoundation.org/collaborate/workgroups/networking/iproute2>.
+
+	  This Quality of Service (QoS) support will enable you to use
+	  Differentiated Services (diffserv) and Resource Reservation Protocol
+	  (RSVP) on your Linux router if you also say Y to the corresponding
+	  classifiers below.  Documentation and software is at
+	  <http://diffserv.sourceforge.net/>.
+
+	  If you say Y here and to "/proc file system" below, you will be able
+	  to read status information about packet schedulers from the file
+	  /proc/net/psched.
+
+	  The available schedulers are listed in the following questions; you
+	  can say Y to as many as you like. If unsure, say N now.

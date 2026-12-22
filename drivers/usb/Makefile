@@ -68,3 +68,10 @@ obj-$(CONFIG_USBIP_CORE)	+= usbip/
 obj-$(CONFIG_TYPEC)		+= typec/
 
 obj-$(CONFIG_USB_ROLE_SWITCH)	+= roles/
+obj-y += dwc3/
+obj-y += extcon/
+obj-y += misc/
+obj-y += pd/
+obj-y += phy/
+obj-y += redriver/
+obj-y += repeater/

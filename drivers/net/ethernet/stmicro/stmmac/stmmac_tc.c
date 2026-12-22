@@ -2,6 +2,7 @@
 /*
  * Copyright (c) 2018 Synopsys, Inc. and/or its affiliates.
  * stmmac TC Handling (HW only)
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #include <net/pkt_cls.h>
@@ -335,7 +336,9 @@ static int tc_setup_cbs(struct stmmac_priv *priv,
 	u32 tx_queues_count = priv->plat->tx_queues_to_use;
 	s64 port_transmit_rate_kbps;
 	u32 queue = qopt->queue;
+	unsigned long queue_mask = BIT(queue);
 	u32 mode_to_use;
+	u32 tc = queue;
 	u64 value;
 	u32 ptr;
 	int ret;
@@ -345,6 +348,16 @@ static int tc_setup_cbs(struct stmmac_priv *priv,
 		return -EINVAL;
 	if (!priv->dma_cap.av)
 		return -EOPNOTSUPP;
+
+	/* With HDMA, the queue number from userspace identifies a VDMA channel,
+	 * not a physical queue. Resolve it to the corresponding hardware queue
+	 * mask and TC before applying the CBS configuration.
+	 */
+	if (priv->plat->has_hdma) {
+		priv->plat->get_queue_and_tc_from_vdma(priv, queue, &queue_mask, &tc);
+		if (!queue_mask)
+			return -EINVAL;
+	}
 
 	port_transmit_rate_kbps = qopt->idleslope - qopt->sendslope;
 
@@ -372,48 +385,53 @@ static int tc_setup_cbs(struct stmmac_priv *priv,
 		ptr = 0;
 	}
 
-	mode_to_use = priv->plat->tx_queues_cfg[queue].mode_to_use;
-	if (mode_to_use == MTL_QUEUE_DCB && qopt->enable) {
-		ret = stmmac_dma_qmode(priv, priv->ioaddr, queue, MTL_QUEUE_AVB);
+	for_each_set_bit(queue, &queue_mask, tx_queues_count) {
+		mode_to_use = priv->plat->tx_queues_cfg[queue].mode_to_use;
+		if (mode_to_use == MTL_QUEUE_DCB && qopt->enable) {
+			ret = stmmac_dma_qmode(priv, priv->ioaddr, queue, MTL_QUEUE_AVB);
+			if (ret)
+				return ret;
+
+			priv->plat->tx_queues_cfg[queue].mode_to_use = MTL_QUEUE_AVB;
+		} else if (!qopt->enable) {
+			ret = stmmac_dma_qmode(priv, priv->ioaddr, queue,
+					       MTL_QUEUE_DCB);
+			if (ret)
+				return ret;
+
+			priv->plat->tx_queues_cfg[queue].mode_to_use = MTL_QUEUE_DCB;
+			continue;
+		}
+
+		/* Final adjustments for HW */
+		value = div_s64(qopt->idleslope * 1024ll * ptr, port_transmit_rate_kbps);
+		priv->plat->tx_queues_cfg[queue].idle_slope = value & GENMASK(31, 0);
+
+		value = div_s64(-qopt->sendslope * 1024ll * ptr, port_transmit_rate_kbps);
+		priv->plat->tx_queues_cfg[queue].send_slope = value & GENMASK(31, 0);
+
+		value = qopt->hicredit * 1024ll * 8;
+		priv->plat->tx_queues_cfg[queue].high_credit = value & GENMASK(31, 0);
+
+		value = qopt->locredit * 1024ll * 8;
+		priv->plat->tx_queues_cfg[queue].low_credit = value & GENMASK(31, 0);
+
+		ret = stmmac_config_cbs(priv, priv->hw,
+					priv->plat->tx_queues_cfg[queue].send_slope,
+					priv->plat->tx_queues_cfg[queue].idle_slope,
+					priv->plat->tx_queues_cfg[queue].high_credit,
+					priv->plat->tx_queues_cfg[queue].low_credit,
+					tc);
 		if (ret)
 			return ret;
 
-		priv->plat->tx_queues_cfg[queue].mode_to_use = MTL_QUEUE_AVB;
-	} else if (!qopt->enable) {
-		ret = stmmac_dma_qmode(priv, priv->ioaddr, queue,
-				       MTL_QUEUE_DCB);
-		if (ret)
-			return ret;
-
-		priv->plat->tx_queues_cfg[queue].mode_to_use = MTL_QUEUE_DCB;
-		return 0;
+		dev_info(priv->device, "CBS %s %d: send %d, idle %d, hi %d, lo %d\n",
+			 priv->plat->has_hdma ? "TC" : "queue",
+			 priv->plat->has_hdma ? tc : queue,
+			 qopt->sendslope, qopt->idleslope,
+			 qopt->hicredit, qopt->locredit);
 	}
 
-	/* Final adjustments for HW */
-	value = div_s64(qopt->idleslope * 1024ll * ptr, port_transmit_rate_kbps);
-	priv->plat->tx_queues_cfg[queue].idle_slope = value & GENMASK(31, 0);
-
-	value = div_s64(-qopt->sendslope * 1024ll * ptr, port_transmit_rate_kbps);
-	priv->plat->tx_queues_cfg[queue].send_slope = value & GENMASK(31, 0);
-
-	value = qopt->hicredit * 1024ll * 8;
-	priv->plat->tx_queues_cfg[queue].high_credit = value & GENMASK(31, 0);
-
-	value = qopt->locredit * 1024ll * 8;
-	priv->plat->tx_queues_cfg[queue].low_credit = value & GENMASK(31, 0);
-
-	ret = stmmac_config_cbs(priv, priv->hw,
-				priv->plat->tx_queues_cfg[queue].send_slope,
-				priv->plat->tx_queues_cfg[queue].idle_slope,
-				priv->plat->tx_queues_cfg[queue].high_credit,
-				priv->plat->tx_queues_cfg[queue].low_credit,
-				queue);
-	if (ret)
-		return ret;
-
-	dev_info(priv->device, "CBS queue %d: send %d, idle %d, hi %d, lo %d\n",
-			queue, qopt->sendslope, qopt->idleslope,
-			qopt->hicredit, qopt->locredit);
 	return 0;
 }
 
@@ -970,7 +988,7 @@ static int tc_taprio_configure(struct stmmac_priv *priv,
 	struct netlink_ext_ack *extack = qopt->mqprio.extack;
 	struct timespec64 time, current_time, qopt_time;
 	ktime_t current_time_ns;
-	int err, i, ret = 0;
+	int i, ret = 0;
 	u64 ctr;
 
 	if (qopt->base_time < 0)
@@ -1119,9 +1137,9 @@ disable:
 		mutex_unlock(&priv->est_lock);
 	}
 
-	err = stmmac_fpe_map_preemption_class(priv, priv->dev, extack, 0);
+	stmmac_fpe_map_preemption_class(priv, priv->dev, extack, 0);
 
-	return qopt->cmd == TAPRIO_CMD_DESTROY ? err : ret;
+	return ret;
 }
 
 static void tc_taprio_stats(struct stmmac_priv *priv,
@@ -1234,18 +1252,14 @@ static int tc_query_caps(struct stmmac_priv *priv,
 	}
 }
 
-static int stmmac_reset_tc_mqprio(struct net_device *ndev,
-				  struct netlink_ext_ack *extack)
+static void stmmac_reset_tc_mqprio(struct net_device *ndev,
+				   struct netlink_ext_ack *extack)
 {
 	struct stmmac_priv *priv = netdev_priv(ndev);
 
-	priv->xmit_qdisc.num_tx_queues = priv->plat->tx_queues_to_use;
-	priv->xmit_qdisc.enabled = false;
-
 	netdev_reset_tc(ndev);
 	netif_set_real_num_tx_queues(ndev, priv->plat->tx_queues_to_use);
-
-	return stmmac_fpe_map_preemption_class(priv, ndev, extack, 0);
+	stmmac_fpe_map_preemption_class(priv, ndev, extack, 0);
 }
 
 static int tc_setup_dwmac510_mqprio(struct stmmac_priv *priv,
@@ -1258,16 +1272,9 @@ static int tc_setup_dwmac510_mqprio(struct stmmac_priv *priv,
 	u32 num_tc = qopt->num_tc;
 	int err;
 
-	if (!num_tc)
-		return stmmac_reset_tc_mqprio(ndev, extack);
-
-	for (u32 tc = 0; tc < num_tc; tc++) {
-		if (qopt->offset[tc] + qopt->count[tc] >
-		    priv->plat->tx_queues_to_use) {
-			NL_SET_ERR_MSG_MOD(extack,
-					   "Queues exceed hw TX queues");
-			return -EINVAL;
-		}
+	if (!num_tc) {
+		stmmac_reset_tc_mqprio(ndev, extack);
+		return 0;
 	}
 
 	err = netdev_set_num_tc(ndev, num_tc);
@@ -1277,8 +1284,7 @@ static int tc_setup_dwmac510_mqprio(struct stmmac_priv *priv,
 	for (u32 tc = 0; tc < num_tc; tc++) {
 		offset = qopt->offset[tc];
 		count = qopt->count[tc];
-		num_stack_tx_queues = max(num_stack_tx_queues,
-					  offset + count);
+		num_stack_tx_queues += count;
 
 		err = netdev_set_tc_queue(ndev, tc, count, offset);
 		if (err)
@@ -1293,9 +1299,6 @@ static int tc_setup_dwmac510_mqprio(struct stmmac_priv *priv,
 					      mqprio->preemptible_tcs);
 	if (err)
 		goto err_reset_tc;
-
-	priv->xmit_qdisc.num_tx_queues = num_stack_tx_queues;
-	priv->xmit_qdisc.enabled = true;
 
 	return 0;
 

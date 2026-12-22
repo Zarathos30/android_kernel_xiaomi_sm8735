@@ -24,6 +24,7 @@ config ATP
 	help
 	  This is a network (Ethernet) device which attaches to your parallel
 	  port. Read the file <file:drivers/net/ethernet/realtek/atp.c>
+
 	  if you want to use this.  If you intend to use this driver, you
 	  should have said N to the "Parallel printer support", because the two
 	  drivers don't like each other.
@@ -127,6 +128,7 @@ config RTASE
 	select PAGE_POOL
 	help
 	  Say Y here and it will be compiled and linked with the kernel
+
 	  if you have a Realtek Ethernet adapter belonging to the
 	  following families:
 	  RTL9054 5GBit Ethernet

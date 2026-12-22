@@ -42,6 +42,37 @@ config MMC_QCOM_DML
 	  This option will enable the dma to work correctly, if you are using
 	  Qcom SOCs and MMC, you would probably need this option to get DMA working.
 
+config SDHCI_MSM_DBG
+	bool "Qualcomm Technologies, Inc. SDHCI_MSM_DBG Driver"
+	depends on MMC_SDHCI_MSM
+	help
+	  This enables the IPC tracing events for sdhci_msm driver.
+
+	  Tracing sdhci_msm events helps to trace significant events
+	  used for debugging purpose.
+
+	  If unsure, say N here.
+
+config MMC_CRYPTO
+	bool "MMC Crypto Engine Support"
+	depends on BLK_INLINE_ENCRYPTION
+	help
+	  Enable Crypto Engine Support in MMC.
+	  Enabling this makes it possible for the kernel to use the crypto
+	  capabilities of the MMC device (if present) to perform crypto
+	  operations on data being transferred to/from the device.
+
+config MMC_CRYPTO_QTI
+	tristate "MMC Crypto Engine Support for QCOM Hardware Wrapped Keys"
+	depends on MMC_CRYPTO && QCOM_INLINE_CRYPTO_ENGINE
+	help
+	  Enable Crypto Engine Support in MMC for QCOM chipsets supporting
+	  wrapped keys. This is explicitly required until wrapped keys support
+	  for QCOM chipsets is part of Linux upstream.
+
+	  Select this to enable QCOM Hardware Wrapped Key support for the
+	  ICE hardware.
+
 	  if unsure, say N.
 
 config MMC_STM32_SDMMC
@@ -865,7 +896,6 @@ config MMC_SH_MMCIF
 	help
 	  This selects the MMC Host Interface controller (MMCIF) found in various
 	  Renesas SoCs for SH and ARM architectures.
-
 
 config MMC_JZ4740
 	tristate "Ingenic JZ47xx SD/Multimedia Card Interface support"

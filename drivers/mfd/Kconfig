@@ -4,6 +4,7 @@
 #
 
 if HAS_IOMEM
+
 menu "Multifunction device drivers"
 
 config MFD_CORE
@@ -1158,6 +1159,17 @@ config MFD_PM8XXX
 	  Say M here if you want to include support for PM8xxx chips as a
 	  module. This will build a module called "pm8xxx-core".
 
+config MFD_I2C_PMIC
+	tristate "QTI I2C PMIC support"
+	depends on I2C && OF
+	select IRQ_DOMAIN
+	select REGMAP_I2C
+	help
+	  This enables support for controlling Qualcomm Technologies, Inc.
+	  PMICs over I2C. The driver controls interrupts, and provides register
+	  access for all of the device's peripherals.  Some QTI PMIC chips
+	  support communication over both I2C and SPMI.
+
 config MFD_QCOM_RPM
 	tristate "Qualcomm Resource Power Manager (RPM)"
 	depends on ARCH_QCOM && OF
@@ -1505,6 +1517,7 @@ config STMPE_SPI
 	depends on SPI_MASTER
 	help
 	  This is used to enable SPI interface of STMPE
+
 endmenu
 
 config MFD_STA2X11
@@ -1758,6 +1771,7 @@ config MFD_TPS65910
 	select REGMAP_IRQ
 	select IRQ_DOMAIN
 	help
+
 	  if you say yes here you get support for the TPS65910 series of
 	  Power Management chips.
 
@@ -2368,23 +2382,23 @@ config SGI_MFD_IOC3
 	  then say Y. Otherwise say N.
 
 config MFD_INTEL_M10_BMC_CORE
-        tristate
-        select MFD_CORE
-        select REGMAP
-        default n
+	tristate
+	select MFD_CORE
+	select REGMAP
+	default n
 
 config MFD_INTEL_M10_BMC_SPI
-        tristate "Intel MAX 10 Board Management Controller with SPI"
-        depends on SPI_MASTER
-        select MFD_INTEL_M10_BMC_CORE
-        select REGMAP_SPI_AVMM
-        help
-          Support for the Intel MAX 10 board management controller using the
-          SPI interface.
+	tristate "Intel MAX 10 Board Management Controller with SPI"
+	depends on SPI_MASTER
+	select MFD_INTEL_M10_BMC_CORE
+	select REGMAP_SPI_AVMM
+	help
+	  Support for the Intel MAX 10 board management controller using the
+	  SPI interface.
 
-          This driver provides common support for accessing the device,
-          additional drivers must be enabled in order to use the functionality
-          of the device.
+	  This driver provides common support for accessing the device,
+	  additional drivers must be enabled in order to use the functionality
+	  of the device.
 
 config MFD_INTEL_M10_BMC_PMCI
 	tristate "Intel MAX 10 Board Management Controller with PMCI"
@@ -2427,4 +2441,5 @@ config MFD_RSMU_SPI
 	  of the device.
 
 endmenu
+
 endif

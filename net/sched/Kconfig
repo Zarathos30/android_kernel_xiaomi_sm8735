@@ -389,11 +389,11 @@ config NET_SCH_PLUG
 config NET_SCH_ETS
 	tristate "Enhanced transmission selection scheduler (ETS)"
 	help
-          The Enhanced Transmission Selection scheduler is a classful
-          queuing discipline that merges functionality of PRIO and DRR
-          qdiscs in one scheduler. ETS makes it easy to configure a set of
-          strict and bandwidth-sharing bands to implement the transmission
-          selection described in 802.1Qaz.
+	  The Enhanced Transmission Selection scheduler is a classful
+	  queuing discipline that merges functionality of PRIO and DRR
+	  qdiscs in one scheduler. ETS makes it easy to configure a set of
+	  strict and bandwidth-sharing bands to implement the transmission
+	  selection described in 802.1Qaz.
 
 	  Say Y here if you want to use the ETS packet scheduling
 	  algorithm.
@@ -440,6 +440,7 @@ choice
 
 	config DEFAULT_PFIFO_FAST
 		bool "Priority FIFO Fast"
+
 endchoice
 
 config DEFAULT_NET_SCH
@@ -450,6 +451,7 @@ config DEFAULT_NET_SCH
 	default "fq_pie" if DEFAULT_FQ_PIE
 	default "sfq" if DEFAULT_SFQ
 	default "pfifo_fast"
+
 endif
 
 comment "Classification"
@@ -819,6 +821,7 @@ config NET_ACT_BPF
 	depends on NET_CLS_ACT
 	help
 	  Say Y here to execute BPF code on packets. The BPF code will decide
+
 	  if the packet should be dropped or not.
 
 	  If unsure, say N.

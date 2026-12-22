@@ -277,7 +277,6 @@ config SENSORS_AS370
 	  This driver can also be built as a module. If so, the module
 	  will be called as370-hwmon.
 
-
 config SENSORS_ASC7621
 	tristate "Andigilog aSC7621"
 	depends on I2C
@@ -665,10 +664,10 @@ config SENSORS_GSC
 	  the module will be called gsc-hwmon.
 
 config SENSORS_MC13783_ADC
-        tristate "Freescale MC13783/MC13892 ADC"
-        depends on MFD_MC13XXX
-        help
-          Support for the A/D converter on MC13783 and MC13892 PMIC.
+	tristate "Freescale MC13783/MC13892 ADC"
+	depends on MFD_MC13XXX
+	help
+	  Support for the A/D converter on MC13783 and MC13892 PMIC.
 
 config SENSORS_FSCHMD
 	tristate "Fujitsu Siemens Computers sensor chips"
@@ -919,14 +918,14 @@ config SENSORS_LAN966X
 	  will be called lan966x-hwmon.
 
 config SENSORS_LENOVO_EC
-        tristate "Sensor reader for Lenovo ThinkStations"
-        depends on X86
-        help
-          If you say yes here you get support for LENOVO
-          EC Sensor data on newer ThinkStation systems
+	tristate "Sensor reader for Lenovo ThinkStations"
+	depends on X86
+	help
+	  If you say yes here you get support for LENOVO
+	  EC Sensor data on newer ThinkStation systems
 
-          This driver can also be built as a module. If so, the module
-          will be called lenovo_ec_sensors.
+	  This driver can also be built as a module. If so, the module
+	  will be called lenovo_ec_sensors.
 
 config SENSORS_LINEAGE
 	tristate "Lineage Compact Power Line Power Entry Module"
@@ -1701,10 +1700,10 @@ config SENSORS_NPCM7XX
 	imply THERMAL
 	help
 	  This driver provides support for Nuvoton NPCM750/730/715/705 PWM
-          and Fan controllers.
+	  and Fan controllers.
 
-          This driver can also be built as a module. If so, the module
-          will be called npcm750-pwm-fan.
+	  This driver can also be built as a module. If so, the module
+	  will be called npcm750-pwm-fan.
 
 config SENSORS_NSA320
 	tristate "ZyXEL NSA320 and compatible fan speed and temperature sensors"
@@ -2003,6 +2002,7 @@ config SENSORS_SMSC47M192
 	  The fan monitoring and control capabilities of these chips
 	  are supported by another driver, select
 	  "SMSC LPC47M10x and compatibles" above. You need both drivers
+
 	  if you want fan control and voltage/temperature sensor support.
 
 	  This driver can also be built as a module. If so, the module
@@ -2221,6 +2221,7 @@ config SENSORS_SPD5118_DETECT
 	help
 	  If enabled, the driver auto-detects if a chip in the SPD address
 	  range is compliant to the SPD51888 standard and auto-instantiates
+
 	  if that is the case. If disabled, SPD5118 compliant devices have
 	  to be instantiated by other means. On X86 systems with DMI support
 	  this will typically be done from DMI DDR detection code in the
@@ -2618,5 +2619,49 @@ config SENSORS_HP_WMI
 	  will be called hp_wmi_sensors.
 
 endif # ACPI
+
+if HWMON
+
+comment "Native drivers"
+
+config SENSORS_QTI_AMOLED_ECM
+	tristate "Qualcomm Technologies, Inc. AMOLED Current Monitor"
+	depends on SPMI
+	help
+	  Qualcomm Technologies, Inc. ECM driver supports measurement of
+	  OLED display power with a time granularity in sub-frame or
+	  multiple frames of image data. The measurement can be for a short
+	  period (N frames) or a long period (continuous mode).
+
+	  To compile this driver as module, choose M here: the module will
+	  be called qti_amoled_ecm.
+
+config SENSORS_QTI_BTL
+	tristate "Qualcomm Technologies, Inc. Battery Temperature Logging"
+	depends on SPMI
+	help
+	  Qualcomm Technologies, Inc. Battery temperature logging driver
+	  supports reading back how long device spends within a given
+	  set of temperature ranges.
+
+	  To compile this driver as module, choose M here: the module will
+	  be called qti_btl.
+
+config QTI_BATT_TELEMETRY
+	tristate "Qualcomm Technologies, Inc. Battery Telemetry Driver"
+	depends on QTI_PMIC_GLINK
+	help
+	  Enable this driver to support battery voltage and current
+	  telemetry data transport from remote sub-system to APPS via
+	  pmic_glink GLink channel on Qualcomm Technologies, Inc. platforms.
+
+	  The driver exposes a sysfs interface allowing userspace to
+	  start/stop sampling and read raw binary telemetry sample
+	  data in a single read call.
+
+	  Say Y or M if you are building for a Qualcomm Technologies, Inc.
+	  platform that supports battery telemetry via remote subsystem.
+
+endif # HWMON
 
 endif # HWMON

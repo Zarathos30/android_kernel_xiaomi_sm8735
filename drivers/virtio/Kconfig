@@ -34,18 +34,18 @@ menuconfig VIRTIO_MENU
 if VIRTIO_MENU
 
 config VIRTIO_HARDEN_NOTIFICATION
-        bool "Harden virtio notification"
-        depends on BROKEN
-        help
-          Enable this to harden the device notifications and suppress
-          those that happen at a time where notifications are illegal.
+	bool "Harden virtio notification"
+	depends on BROKEN
+	help
+	  Enable this to harden the device notifications and suppress
+	  those that happen at a time where notifications are illegal.
 
-          Experimental: Note that several drivers still have issues that
-          may cause crashes or hangs when correct handling of
-          notifications is enforced; depending on the subset of
-          drivers and devices you use, this may or may not work.
+	  Experimental: Note that several drivers still have issues that
+	  may cause crashes or hangs when correct handling of
+	  notifications is enforced; depending on the subset of
+	  drivers and devices you use, this may or may not work.
 
-          If unsure, say N.
+	  If unsure, say N.
 
 config VIRTIO_PCI
 	tristate "PCI driver for virtio devices"
@@ -71,17 +71,17 @@ config VIRTIO_PCI_LEGACY
 	depends on VIRTIO_PCI
 	select VIRTIO_PCI_LIB_LEGACY
 	help
-          Virtio PCI Card 0.9.X Draft (circa 2014) and older device support.
+	  Virtio PCI Card 0.9.X Draft (circa 2014) and older device support.
 
 	  This option enables building a transitional driver, supporting
 	  both devices conforming to Virtio 1 specification, and legacy devices.
 	  If disabled, you get a slightly smaller, non-transitional driver,
 	  with no legacy compatibility.
 
-          So look out into your driveway.  Do you have a flying car?  If
-          so, you can happily disable this option and virtio will not
-          break.  Otherwise, leave it set.  Unless you're testing what
-          life will be like in The Future.
+	  So look out into your driveway.  Do you have a flying car?  If
+	  so, you can happily disable this option and virtio will not
+	  break.  Otherwise, leave it set.  Unless you're testing what
+	  life will be like in The Future.
 
 	  If unsure, say Y.
 
@@ -165,6 +165,27 @@ config VIRTIO_MMIO
 
  	 If unsure, say N.
 
+config VIRTIO_MMIO_SWIOTLB
+	bool "Instantiate swiotlb buffer pool for custom DMA ops"
+	depends on VIRTIO_MMIO
+	help
+	  Activating this feature results in custom DMA ops being
+	  setup up for virtio_mmio device, that uses swiotlb driver
+	  APIs to bounce buffers in and out of a pre-defined memory
+	  region. The pre-defined memory region is defined in
+	  device-tree (/swiotlb) and is indicative of memory that is
+	  shared with another virtual machine which is hosting virtio
+	  backend drivers.
+
+config GH_VIRTIO_DEBUG
+	bool "Enable debug features for virtio front-end drivers on Gunyah Hypervisor"
+	depends on VIRTIO_MMIO
+	help
+	  Activating this feature provides additional tracepoints in various
+	  virtio drivers that will be useful to debug virtio transactions.
+	  Currently virtio block driver and mmio transport provide few
+	  tracepoints when this feature is enabled.
+
 config VIRTIO_MMIO_CMDLINE_DEVICES
 	bool "Memory mapped virtio devices parameter parsing"
 	depends on VIRTIO_MMIO
@@ -182,6 +203,15 @@ config VIRTIO_DMA_SHARED_BUFFER
 	help
 	 This option adds a flavor of dma buffers that are backed by
 	 virtio resources.
+
+config VIRTIO_MMIO_POLL_RESET
+	bool "Virti-mmio device synchronous reset support"
+	depends on VIRTIO_MMIO
+	help
+	  Say y here to enable synchronous reset for the MMIO transport based
+	  virtio device. After writing 0 to device_status, the driver must
+	  wait for a read of device_status to return 0 before reinitializing
+	  the device.
 
 config VIRTIO_DEBUG
 	bool "Debug facilities"

@@ -34,3 +34,8 @@ subdir-y += tesla
 subdir-y += ti
 subdir-y += toshiba
 subdir-y += xilinx
+
+vendor := $(src)/vendor
+ifneq "$(wildcard $(vendor)/Makefile)" ""
+subdir-y += vendor
+endif

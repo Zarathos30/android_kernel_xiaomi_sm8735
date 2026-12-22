@@ -103,7 +103,7 @@ config HAVE_C_RECORDMCOUNT
 config HAVE_BUILDTIME_MCOUNT_SORT
        bool
        help
-         An architecture selects this if it sorts the mcount_loc section
+	 An architecture selects this if it sorts the mcount_loc section
 	 at build time.
 
 config BUILDTIME_MCOUNT_SORT
@@ -111,7 +111,7 @@ config BUILDTIME_MCOUNT_SORT
        default y
        depends on HAVE_BUILDTIME_MCOUNT_SORT && DYNAMIC_FTRACE
        help
-         Sort the mcount_loc section at build time.
+	 Sort the mcount_loc section at build time.
 
 config TRACER_MAX_TRACE
 	bool
@@ -412,6 +412,7 @@ config HWLAT_TRACER
 	 something other than the kernel. For example, if a
 	 System Management Interrupt (SMI) takes a noticeable amount of
 	 time, this tracer will detect it. This is useful for testing
+
 	 if a system is reliable for Real Time tasks.
 
 	 Some files are created in the tracing directory when this
@@ -470,7 +471,7 @@ config OSNOISE_TRACER
 	  The output will appear in the trace and trace_pipe files.
 
 	  To enable this tracer, echo in "osnoise" into the current_tracer
-          file.
+	  file.
 
 config TIMERLAT_TRACER
 	bool "Timerlat tracer"
@@ -616,6 +617,7 @@ config PROFILE_ALL_BRANCHES
 	  This configuration, when enabled, will impose a great overhead
 	  on the system. This should only be enabled when the system
 	  is to be analyzed in much detail.
+
 endchoice
 
 config TRACING_BRANCHES
@@ -904,7 +906,6 @@ config TRACEPOINT_BENCHMARK
 	      last=273 first=3672 max=632 min=273 avg=288 std=200 std^2=40389
 	      last=281 first=3672 max=632 min=273 avg=287 std=183 std^2=33666
 
-
 config RING_BUFFER_BENCHMARK
 	tristate "Ring buffer benchmark stress tester"
 	depends on RING_BUFFER
@@ -1138,11 +1139,11 @@ config SYNTH_EVENT_GEN_TEST
 	tristate "Test module for in-kernel synthetic event generation"
 	depends on SYNTH_EVENTS && m
 	help
-          This option creates a test module to check the base
-          functionality of in-kernel synthetic event definition and
-          generation.
+	  This option creates a test module to check the base
+	  functionality of in-kernel synthetic event definition and
+	  generation.
 
-          To test, insert the module, and then check the trace buffer
+	  To test, insert the module, and then check the trace buffer
 	  for the generated sample events.
 
 	  If unsure, say N.
@@ -1151,10 +1152,10 @@ config KPROBE_EVENT_GEN_TEST
 	tristate "Test module for in-kernel kprobe event generation"
 	depends on KPROBE_EVENTS && m
 	help
-          This option creates a test module to check the base
-          functionality of in-kernel kprobe event definition.
+	  This option creates a test module to check the base
+	  functionality of in-kernel kprobe event definition.
 
-          To test, insert the module, and then check the trace buffer
+	  To test, insert the module, and then check the trace buffer
 	  for the generated kprobe events.
 
 	  If unsure, say N.
@@ -1163,25 +1164,53 @@ config HIST_TRIGGERS_DEBUG
 	bool "Hist trigger debug support"
 	depends on HIST_TRIGGERS
 	help
-          Add "hist_debug" file for each event, which when read will
-          dump out a bunch of internal details about the hist triggers
-          defined on that event.
+	  Add "hist_debug" file for each event, which when read will
+	  dump out a bunch of internal details about the hist triggers
+	  defined on that event.
 
-          The hist_debug file serves a couple of purposes:
+	  The hist_debug file serves a couple of purposes:
 
-            - Helps developers verify that nothing is broken.
+	    - Helps developers verify that nothing is broken.
 
-            - Provides educational information to support the details
-              of the hist trigger internals as described by
-              Documentation/trace/histogram-design.rst.
+	    - Provides educational information to support the details
+	      of the hist trigger internals as described by
+	      Documentation/trace/histogram-design.rst.
 
-          The hist_debug output only covers the data structures
-          related to the histogram definitions themselves and doesn't
-          display the internals of map buckets or variable values of
-          running histograms.
+	  The hist_debug output only covers the data structures
+	  related to the histogram definitions themselves and doesn't
+	  display the internals of map buckets or variable values of
+	  running histograms.
 
-          If unsure, say N.
+	  If unsure, say N.
 
 source "kernel/trace/rv/Kconfig"
+
+config IPC_LOGGING
+	tristate "Debug Logging for IPC Drivers"
+	depends on DEBUG_FS && FTRACE
+	help
+	  IPC Logging driver provides a logging option for IPC Drivers.
+	  This provides a cyclic buffer based logging support in a driver
+	  specific context. This driver also provides a debugfs interface
+	  to dump the logs in a live fashion.
+
+	  If in doubt, say no.
+
+config IPC_LOGGING_CDEV
+	tristate "Ipc Logging Character Device"
+	depends on IPC_LOGGING
+	help
+	  Character device for ipc logging. Reading it will extract ipc logs up to
+	  the specified size and increment the read index of the ipc log buffer.
+	  Read function will return EOF when there is no longer any data to read
+	  in the ipc log buffer.
+
+config IPC_LOG_MINIDUMP_BUFFERS
+	int "Ipc log buffers count that can be dumped with minidump"
+	depends on IPC_LOGGING
+	default 0
+	help
+	  This option is used to configure maximum number of ipc log
+	  buffers that can be dumped by minidump.
 
 endif # FTRACE

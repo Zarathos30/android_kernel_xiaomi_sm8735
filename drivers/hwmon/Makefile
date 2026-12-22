@@ -4,6 +4,9 @@
 #
 
 obj-$(CONFIG_HWMON)		+= hwmon.o
+obj-$(CONFIG_SENSORS_QTI_AMOLED_ECM) += qti_amoled_ecm.o
+obj-$(CONFIG_SENSORS_QTI_BTL) += qti_btl.o
+obj-$(CONFIG_QTI_BATT_TELEMETRY) += qti_batt_telemetry.o
 obj-$(CONFIG_HWMON_VID)		+= hwmon-vid.o
 
 # ACPI drivers
@@ -239,3 +242,4 @@ obj-$(CONFIG_SENSORS_PECI)	+= peci/
 obj-$(CONFIG_PMBUS)		+= pmbus/
 
 ccflags-$(CONFIG_HWMON_DEBUG_CHIP) := -DDEBUG
+ccflags-y += -I$(src)

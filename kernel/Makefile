@@ -52,6 +52,9 @@ obj-y += power/
 obj-y += printk/
 obj-y += irq/
 obj-y += rcu/
+obj-y += sched/walt/
+obj-y += trace/
+obj-$(CONFIG_MSM_SYSSTATS) += msm_sysstats.o
 obj-y += livepatch/
 obj-y += dma/
 obj-y += entry/
@@ -164,3 +167,4 @@ $(obj)/kheaders_data.tar.xz: FORCE
 	$(call cmd,genikh)
 
 clean-files := kheaders_data.tar.xz kheaders.md5
+ccflags-y += -I$(src)

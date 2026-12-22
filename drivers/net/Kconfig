@@ -443,6 +443,11 @@ config VETH
 	  When one end receives the packet it appears on its pair and vice
 	  versa.
 
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Network device configuration
+#
+
 config VIRTIO_NET
 	tristate "Virtio network driver"
 	depends on VIRTIO
@@ -544,6 +549,8 @@ config NET_SB1000
 
 source "drivers/net/phy/Kconfig"
 
+source "drivers/net/mdio_fe/Kconfig"
+
 source "drivers/net/pse-pd/Kconfig"
 
 source "drivers/net/can/Kconfig"
@@ -630,6 +637,7 @@ config FUJITSU_ES
 	  on Extended Partitioning of FUJITSU PRIMEQUEST 2000 E2 series.
 
 source "drivers/net/thunderbolt/Kconfig"
+
 source "drivers/net/hyperv/Kconfig"
 
 config NETDEVSIM
@@ -669,3 +677,13 @@ config NETDEV_LEGACY_INIT
 	  symbol, everything else no longer needs it.
 
 endif # NETDEVICES
+
+config VIRTIO_NET_DISABLE_F_DEVICE_STATS
+	bool "Disable/Enable F_DEVICE_STATS bit in Virtio network driver"
+	depends on VIRTIO_NET
+	help
+	  This config will disable or enable F_DEVICE_STATS bit in the
+	  VirtIO-based network driver. Disabling this bit can avoid
+	  crashes caused by QNX VirtIO-based network backend driver
+	  using F_DEVICE_STATS bit value for other function.
+	  Say Y or N.

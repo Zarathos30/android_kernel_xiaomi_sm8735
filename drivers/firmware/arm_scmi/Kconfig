@@ -70,6 +70,7 @@ config ARM_SCMI_DEBUG_COUNTERS
 	  SCMI monitoring.
 
 source "drivers/firmware/arm_scmi/transports/Kconfig"
+
 source "drivers/firmware/arm_scmi/vendors/imx/Kconfig"
 
 endif #ARM_SCMI_PROTOCOL
@@ -85,5 +86,59 @@ config ARM_SCMI_POWER_CONTROL
 	  This driver can also be built as a module.  If so, the module will be
 	  called scmi_power_control. Note this may needed early in boot to catch
 	  early shutdown/reboot SCMI requests.
+
+menu "ARM System Control and Management Interface Protocol"
+
+if ARM_SCMI_PROTOCOL
+
+config QTI_SCMI_PMU_PROTOCOL
+	tristate "Qualcomm Technologies, Inc. SCMI PMU vendor Protocol"
+	depends on ARM || ARM64 || COMPILE_TEST
+	depends on ARM_SCMI_PROTOCOL && QCOM_CPUCP
+	help
+	  System Control and Management Interface (SCMI) pmu vendor protocol.
+	  This protocol provides interface to communicate with micro controller
+	  which maintains the PMU configuration for multiple clients.
+
+	  This driver defines the commands or message ID's used for this
+	  communication and also exposes the ops used by clients.
+
+config QTI_SCMI_VENDOR_PROTOCOL
+	tristate "Qualcomm Technologies, Inc. Qcom SCMI vendor Protocol"
+	depends on ARM || ARM64 || COMPILE_TEST
+	depends on ARM_SCMI_PROTOCOL && QCOM_CPUCP
+	help
+	  System Control and Management Interface (SCMI) Qcom vendor protocol.
+	  This protocol provides interface to communicate with micro controller.
+
+	  This driver defines the commands or message ID's used for this
+	  communication and also exposes the ops used by clients.
+
+config QTI_SCMI_C1DCVS_PROTOCOL
+	tristate "Qualcomm Technologies, Inc. SCMI C1DCVS vendor Protocol"
+	depends on ARM || ARM64 || COMPILE_TEST
+	depends on ARM_SCMI_PROTOCOL && QCOM_CPUCP
+	help
+	  System Control and Management Interface (SCMI) c1dcvs vendor protocol.
+	  This protocol provides interface to communicate with micro controller
+	  which maintains the c1dcvs algorithm.
+
+	  This driver defines the comands or message ID's used for this
+	  communication and also exposes the ops used by clients.
+
+config QTI_SCMI_PLH_PROTOCOL
+	tristate "Qualcomm Technologies, Inc. SCMI PLH vendor Protocol"
+	depends on ARM_SCMI_PROTOCOL && QCOM_CPUCP
+	help
+	  System Control and Management Interface (SCMI) plh vendor protocol
+	  this protocol provides interface to communicate with micro controller
+	  which is executing the plh algorithm.
+
+	  This driver defines the comands or message ID's used for this
+	  communication and also exposes the ops used by clients.
+
+endif #ARM_SCMI_PROTOCOL
+
+endmenu
 
 endmenu
