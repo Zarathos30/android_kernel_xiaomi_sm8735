@@ -96,6 +96,7 @@ extern int first_boot;
 extern char bm_boot_mode[10];
 extern char *bm_write_buffer;
 extern struct block_device *bdev;
+extern struct file *bdev_file;
 extern struct mutex write_bm_mutex;
 extern struct platform_driver boot_monitor_driver;
 

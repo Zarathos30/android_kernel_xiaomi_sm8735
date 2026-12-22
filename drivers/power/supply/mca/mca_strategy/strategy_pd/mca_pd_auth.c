@@ -23,6 +23,8 @@
 #include <mca/common/mca_charge_mievent.h>
 #include <mca/platform/platform_buckchg_class.h>
 #include "pd_auth.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #include <linux/power_supply.h>
 #include <mca/common/mca_charge_interface.h>
 
@@ -401,10 +403,9 @@ static int strategy_pd_auth_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int strategy_pd_auth_remove(struct platform_device *pdev)
+static void strategy_pd_auth_remove(struct platform_device *pdev)
 {
 	strategy_pd_auth_remove_group(&pdev->dev);
-	return 0;
 }
 
 static void strategy_pd_auth_shutdown(struct platform_device *pdev)

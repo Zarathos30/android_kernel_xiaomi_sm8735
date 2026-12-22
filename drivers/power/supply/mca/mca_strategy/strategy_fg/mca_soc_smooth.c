@@ -17,6 +17,7 @@
  *
  */
 #include <mca/common/mca_log.h>
+#include <linux/of.h>
 #include <linux/module.h>
 #include <linux/power_supply.h>
 #include <mca/strategy/strategy_fg_class.h>

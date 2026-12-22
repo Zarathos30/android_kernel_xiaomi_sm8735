@@ -16,6 +16,7 @@
  * GNU General Public License for more details.
  *
  */
+#include <linux/platform_device.h>
 #include <linux/module.h>
 #include <linux/stat.h>
 #include <linux/init.h>

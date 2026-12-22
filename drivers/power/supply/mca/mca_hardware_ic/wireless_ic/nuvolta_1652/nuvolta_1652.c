@@ -17,6 +17,7 @@
  *
  */
 
+#include <linux/of.h>
 #include <linux/i2c.h>
 #include <linux/kernel.h>
 #include <linux/interrupt.h>

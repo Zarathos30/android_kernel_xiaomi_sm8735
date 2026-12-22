@@ -1858,7 +1858,7 @@ error1:
 	return -1;
 }
 
-static int smart_charge_remove(struct platform_device *pdev)
+static void smart_charge_remove(struct platform_device *pdev)
 {
 	struct smart_charge_info *info = platform_get_drvdata(pdev);
 
@@ -1869,8 +1869,6 @@ static int smart_charge_remove(struct platform_device *pdev)
 	smart_charge_sysfs_remove_group(&pdev->dev);
 	mca_event_block_notify_unregister(MCA_EVENT_TYPE_PANEL,
 					  &info->panel_nb);
-
-	return 0;
 }
 
 static const struct of_device_id match_table[] = {

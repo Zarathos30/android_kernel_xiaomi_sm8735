@@ -16,6 +16,7 @@
  * GNU General Public License for more details.
  *
  */
+#include <linux/of.h>
 #include <linux/kernel.h>
 #include <linux/string.h>
 #include <linux/device.h>
@@ -372,9 +373,8 @@ static int platform_loadsw_class_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int platform_loadsw_class_remove(struct platform_device *pdev)
+static void platform_loadsw_class_remove(struct platform_device *pdev)
 {
-	return 0;
 }
 
 static void platform_loadsw_class_shutdown(struct platform_device *pdev)

@@ -16,6 +16,8 @@
  * GNU General Public License for more details.
  *
  */
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #include <linux/module.h>
 #include <linux/stat.h>
 #include <linux/init.h>
@@ -167,9 +169,8 @@ static int platform_class_bc12_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int platform_class_bc12_remove(struct platform_device *pdev)
+static void platform_class_bc12_remove(struct platform_device *pdev)
 {
-	return 0;
 }
 
 static void platform_class_bc12_shutdown(struct platform_device *pdev)

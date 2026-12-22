@@ -16,6 +16,7 @@
  * GNU General Public License for more details.
  *
  */
+#include <linux/of.h>
 #include <linux/module.h>
 //#include <linux/kstrtox.h>
 #include <mca/common/mca_log.h>

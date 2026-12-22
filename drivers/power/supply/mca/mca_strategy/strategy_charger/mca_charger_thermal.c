@@ -1510,7 +1510,7 @@ static int mca_charger_thermal_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int mca_charger_thermal_remove(struct platform_device *pdev)
+static void mca_charger_thermal_remove(struct platform_device *pdev)
 {
 	struct mca_thermal_info *info = platform_get_drvdata(pdev);
 
@@ -1520,7 +1520,6 @@ static int mca_charger_thermal_remove(struct platform_device *pdev)
 		cancel_delayed_work_sync(&info->rerun_limit_work);
 		cancel_delayed_work_sync(&info->init_voter_work);
 	}
-	return 0;
 }
 
 static void mca_charger_thermal_shutdown(struct platform_device *pdev)

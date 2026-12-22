@@ -17,6 +17,8 @@
  *
  */
 
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #include <linux/module.h>
 #include <linux/stat.h>
 #include <linux/init.h>
@@ -137,9 +139,8 @@ static int protocol_qc_class_probe(struct platform_device *pdev)
 	return ret;
 }
 
-static int protocol_qc_class_remove(struct platform_device *pdev)
+static void protocol_qc_class_remove(struct platform_device *pdev)
 {
-	return 0;
 }
 
 static void protocol_qc_class_shutdown(struct platform_device *pdev)

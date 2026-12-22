@@ -21,6 +21,7 @@
 #include <mca/common/mca_parse_dts.h>
 #include <mca/common/mca_sysfs.h>
 #include <mca/common/mca_panel.h>
+#include <linux/of.h>
 #include <linux/string.h>
 #include <linux/device.h>
 #include <linux/kernel.h>

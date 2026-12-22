@@ -1,5 +1,7 @@
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
+#include <linux/platform_device.h>
+#include <linux/vmalloc.h>
 #include "boot_monitor.h"
 #include "../boottime/boottime.h"
 #include "boot_fail.h"
@@ -50,8 +52,8 @@ static void exit_boot_monitor(struct bootmonitor_context *cxt)
 	} else {
 		sync_blockdev(bdev);
 		mutex_destroy(&write_bm_mutex);
-		invalidate_mapping_pages(bdev->bd_inode->i_mapping, 0, -1);
-		blkdev_put(bdev, NULL);
+		invalidate_mapping_pages(bdev->bd_mapping, 0, -1);
+		fput(bdev_file);
 		MTN_PRINT_INFO("%s-%d:invalidate_mapping_pages end\n", __func__,
 			       __LINE__);
 	}
@@ -400,8 +402,8 @@ static void __exit boot_monitor_exit(void)
 		MTN_PRINT_ERR("%s-%d:bdev no\n", __func__, __LINE__);
 	} else {
 		sync_blockdev(bdev);
-		invalidate_mapping_pages(bdev->bd_inode->i_mapping, 0, -1);
-		blkdev_put(bdev, NULL);
+		invalidate_mapping_pages(bdev->bd_mapping, 0, -1);
+		fput(bdev_file);
 		MTN_PRINT_ERR("invalidate_mapping_pages end\n");
 	}
 	mutex_destroy(&write_bm_mutex);
