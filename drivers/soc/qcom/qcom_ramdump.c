@@ -62,11 +62,6 @@ struct ramdump_device {
 	struct device *dev;
 };
 
-struct qcom_ramdump_desc {
-	void *data;
-	struct completion dump_done;
-};
-
 static int enable_dump_collection;
 module_param(enable_dump_collection, int, 0644);
 
@@ -75,36 +70,6 @@ bool dump_enabled(void)
 	return enable_dump_collection;
 }
 EXPORT_SYMBOL(dump_enabled);
-
-static ssize_t qcom_devcd_readv(char *buffer, loff_t offset, size_t count,
-			   void *data, size_t datalen)
-{
-	struct qcom_ramdump_desc *desc = data;
-
-	return memory_read_from_buffer(buffer, count, &offset, desc->data, datalen);
-}
-
-static void qcom_devcd_freev(void *data)
-{
-	struct qcom_ramdump_desc *desc = data;
-
-	vfree(desc->data);
-	complete_all(&desc->dump_done);
-}
-
-static int qcom_devcd_dump(struct device *dev, void *data, size_t datalen, gfp_t gfp)
-{
-	struct qcom_ramdump_desc desc;
-
-	desc.data = data;
-	init_completion(&desc.dump_done);
-
-	dev_coredumpm(dev, NULL, &desc, datalen, gfp, qcom_devcd_readv, qcom_devcd_freev);
-
-	wait_for_completion(&desc.dump_done);
-
-	return !completion_done(&desc.dump_done);
-}
 
 /**
  * coredump_cleanup() - clean up dump_segments list
@@ -200,7 +165,6 @@ static int __qcom_dump(struct list_head *segs, struct device *dev)
 	void __iomem *ptr;
 	size_t data_size = 0;
 	size_t offset = 0;
-	int ret;
 
 	if (!segs || list_empty(segs))
 		return -EINVAL;
@@ -230,11 +194,9 @@ static int __qcom_dump(struct list_head *segs, struct device *dev)
 		offset += segment->size;
 	}
 
-	ret = qcom_devcd_dump(dev, data, data_size, GFP_KERNEL);
-	if (ret)
-		vfree(data);
+	dev_coredumpv(dev, data, data_size, GFP_KERNEL);
 
-	return ret;
+	return 0;
 }
 
 int qcom_dump(struct list_head *segs, struct device *dev)
@@ -274,7 +236,6 @@ int qcom_elf_dump(struct list_head *segs, struct device *dev, unsigned char clas
 	int phnum = 0;
 	void *data;
 	void __iomem *ptr;
-	int ret;
 
 	if (!segs || list_empty(segs))
 		return -EINVAL;
@@ -343,11 +304,9 @@ int qcom_elf_dump(struct list_head *segs, struct device *dev, unsigned char clas
 		phdr += sizeof_elf_phdr(class);
 	}
 
-	ret = qcom_devcd_dump(dev, data, data_size, GFP_KERNEL);
-	if (ret)
-		vfree(data);
+	dev_coredumpv(dev, data, data_size, GFP_KERNEL);
 
-	return ret;
+	return 0;
 }
 EXPORT_SYMBOL(qcom_elf_dump);
 
@@ -397,7 +356,6 @@ int qcom_elf_dump_using_section(struct list_head *segs, struct device *dev,
 	void __iomem *ptr;
 	char *strtab;
 	char *str_tbl = ".shstrtab";
-	int ret;
 
 	if (!segs || list_empty(segs))
 		return -EINVAL;
@@ -517,11 +475,9 @@ int qcom_elf_dump_using_section(struct list_head *segs, struct device *dev,
 
 	dev_dbg(dev, "Creating section-based elf with size %zd\n", data_size);
 
-	ret = qcom_devcd_dump(dev, data, data_size, GFP_KERNEL);
-	if (ret)
-		vfree(data);
+	dev_coredumpv(dev, data, data_size, GFP_KERNEL);
 
-	return ret;
+	return 0;
 }
 EXPORT_SYMBOL_GPL(qcom_elf_dump_using_section);
 
